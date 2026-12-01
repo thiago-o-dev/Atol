@@ -6626,13 +6626,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 88269449}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -84.4, y: 16.056728, z: -5.2}
+  m_LocalRotation: {x: -0, y: -0.7933523, z: -0, w: 0.60876286}
+  m_LocalPosition: {x: -92.76, y: 16.056728, z: -6.04}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1324808337}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -105, z: 0}
 --- !u!1001 &93280703
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12321,6 +12321,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 326012802}
+        m_TargetAssemblyTypeName: CompassLine.CompassLineUI, com.example.compass-line.Runtime
+        m_MethodName: EnableById
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Island 3
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1001 &286387688
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13205,6 +13217,7 @@ GameObject:
   m_Component:
   - component: {fileID: 326012801}
   - component: {fileID: 326012802}
+  - component: {fileID: 326012803}
   m_Layer: 0
   m_Name: Compass Line
   m_TagString: Untagged
@@ -13267,16 +13280,23 @@ MonoBehaviour:
   outsideArcHysteresisDegrees: 2
   locations:
   - id: Island 1
-    target: {fileID: 1951441706}
-    icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
+    target: {fileID: 1855617492}
+    icon: {fileID: 21300000, guid: bf72a930070f95049914fe76f21c00ca, type: 3}
     isActive: 1
     isLandmark: 1
     landmarkDiamondSize: 10
     landmarkYOffset: 0
   - id: Island 2
     target: {fileID: 1650437670}
-    icon: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-    isActive: 1
+    icon: {fileID: 21300000, guid: bf72a930070f95049914fe76f21c00ca, type: 3}
+    isActive: 0
+    isLandmark: 1
+    landmarkDiamondSize: 10
+    landmarkYOffset: 0
+  - id: Island 3
+    target: {fileID: 1968578057}
+    icon: {fileID: 21300000, guid: bf72a930070f95049914fe76f21c00ca, type: 3}
+    isActive: 0
     isLandmark: 1
     landmarkDiamondSize: 10
     landmarkYOffset: 0
@@ -13287,11 +13307,11 @@ MonoBehaviour:
     isLandmark: 0
     landmarkDiamondSize: 10
     landmarkYOffset: 0
-  minimumVisibleDistance: 100
+  minimumVisibleDistance: 50
   markerSize: 24
   markerYOffset: 13
   markerTint: {r: 1, g: 1, b: 1, a: 1}
-  landmarkTint: {r: 1, g: 1, b: 1, a: 1}
+  landmarkTint: {r: 1, g: 0.889333, b: 0, a: 1}
   markerTransitionDuration: 0.2
   proximityHideScale: 1.25
   useUnscaledTime: 1
@@ -13303,6 +13323,28 @@ MonoBehaviour:
   degreeLabelYOffset: -16
   tickYOffset: -4
   rebuildWhenLocationCountChanges: 1
+--- !u!95 &326012803
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 326012800}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 0}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &326498993
 GameObject:
   m_ObjectHideFlags: 0
@@ -35243,6 +35285,7 @@ Transform:
   - {fileID: 766537973}
   - {fileID: 1305166364}
   - {fileID: 1324808337}
+  - {fileID: 1023193079}
   - {fileID: 317023150}
   - {fileID: 885838817}
   m_Father: {fileID: 1904027187}
@@ -35692,6 +35735,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 326012802}
+        m_TargetAssemblyTypeName: CompassLine.CompassLineUI, com.example.compass-line.Runtime
+        m_MethodName: DisableById
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Island 1
+          m_BoolArgument: 0
+        m_CallState: 2
   OnCutsceneEnded:
     m_PersistentCalls:
       m_Calls:
@@ -35753,6 +35808,18 @@ MonoBehaviour:
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 326012802}
+        m_TargetAssemblyTypeName: CompassLine.CompassLineUI, com.example.compass-line.Runtime
+        m_MethodName: EnableById
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Island 2
           m_BoolArgument: 1
         m_CallState: 2
 --- !u!1001 &982876919
@@ -36876,6 +36943,77 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &1023193078
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1023193079}
+  - component: {fileID: 1023193081}
+  - component: {fileID: 1023193080}
+  m_Layer: 0
+  m_Name: Island2 (2)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1023193079
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1023193078}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 337, y: 0, z: 399}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1791064583}
+  - {fileID: 1484954127}
+  m_Father: {fileID: 970097209}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1023193080
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1023193078}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bd8d2d2b3b74b80a9fe192c96b8b4a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpawnZone
+  PlayerSpawnPoint: {fileID: 1791064583}
+  Boat: {fileID: 995137758}
+  BoatSpawnPoint: {fileID: 1484954127}
+--- !u!65 &1023193081
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1023193078}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 9.4, y: 4, z: 7}
+  m_Center: {x: -31.8, y: 32.2, z: 97.9}
 --- !u!1 &1024540055
 GameObject:
   m_ObjectHideFlags: 0
@@ -42123,6 +42261,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 326012802}
+        m_TargetAssemblyTypeName: CompassLine.CompassLineUI, com.example.compass-line.Runtime
+        m_MethodName: DisableById
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Island 2
+          m_BoolArgument: 0
+        m_CallState: 2
   OnCutsceneEnded:
     m_PersistentCalls:
       m_Calls:
@@ -43464,6 +43614,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 1
         m_CallState: 2
+      - m_Target: {fileID: 326012802}
+        m_TargetAssemblyTypeName: CompassLine.CompassLineUI, com.example.compass-line.Runtime
+        m_MethodName: DisableById
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Island 2
+          m_BoolArgument: 1
+        m_CallState: 2
   OnCutsceneEnded:
     m_PersistentCalls:
       m_Calls:
@@ -43516,6 +43678,18 @@ MonoBehaviour:
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 326012802}
+        m_TargetAssemblyTypeName: CompassLine.CompassLineUI, com.example.compass-line.Runtime
+        m_MethodName: EnableById
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Island 1
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!1001 &1302482628
@@ -44326,8 +44500,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 58, y: 86.9, z: 47}
-  m_Center: {x: 0, y: 0, z: -25.32}
+  m_Size: {x: 58, y: 8.4, z: 47}
+  m_Center: {x: 0, y: 41.2, z: -25.32}
 --- !u!4 &1326921640 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2489856308131526256, guid: 244ce2af788c0c346b86cbc0473811b0, type: 3}
@@ -46637,15 +46811,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3287948611943350881, guid: 0f3d14a9a6b2ceb469c15d151552a614, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 188.02338
+      value: 179.45
       objectReference: {fileID: 0}
     - target: {fileID: 3287948611943350881, guid: 0f3d14a9a6b2ceb469c15d151552a614, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 20.390905
+      value: 43.79
       objectReference: {fileID: 0}
     - target: {fileID: 3287948611943350881, guid: 0f3d14a9a6b2ceb469c15d151552a614, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 146.63742
+      value: 266.82
       objectReference: {fileID: 0}
     - target: {fileID: 3287948611943350881, guid: 0f3d14a9a6b2ceb469c15d151552a614, type: 3}
       propertyPath: m_LocalRotation.w
@@ -46681,7 +46855,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7780879296386692368, guid: 0f3d14a9a6b2ceb469c15d151552a614, type: 3}
       propertyPath: m_Enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8975058473414284020, guid: 0f3d14a9a6b2ceb469c15d151552a614, type: 3}
       propertyPath: m_Enabled
@@ -48085,6 +48259,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5413326795575182927, guid: ffcf65a7fba2bf34d8a3030e12523ebc, type: 3}
   m_PrefabInstance: {fileID: 1477599425}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1484954126
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1484954127}
+  m_Layer: 0
+  m_Name: BoatPosition
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1484954127
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1484954126}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0.6087605, z: -0, w: 0.79335415}
+  m_LocalPosition: {x: -84.19, y: 16.056728, z: 33.41}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1023193079}
+  m_LocalEulerAnglesHint: {x: 0, y: -75, z: 0}
 --- !u!1001 &1487304939
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -50090,6 +50295,11 @@ MonoBehaviour:
   bakeReflectionCube: 1
   reflectionResolution: 128
   bakeEveryNFrames: 1
+  adaptReflectionForLowMemoryDevices: 1
+  lowMemoryReflectionResolution: 64
+  lowMemoryBakeEveryNFrames: 4
+  lowMemorySystemRamThresholdMB: 4096
+  lowMemoryGraphicsMemoryThresholdMB: 2048
   blendMaterial: {fileID: 2100000, guid: be982f07854f7704d99a50de87aa1e55, type: 2}
 --- !u!4 &1516368747
 Transform:
@@ -54355,6 +54565,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 1
         m_CallState: 2
+      - m_Target: {fileID: 326012802}
+        m_TargetAssemblyTypeName: CompassLine.CompassLineUI, com.example.compass-line.Runtime
+        m_MethodName: DisableById
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Island 3
+          m_BoolArgument: 1
+        m_CallState: 2
   OnCutsceneEnded:
     m_PersistentCalls:
       m_Calls:
@@ -54395,6 +54617,18 @@ MonoBehaviour:
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 326012802}
+        m_TargetAssemblyTypeName: CompassLine.CompassLineUI, com.example.compass-line.Runtime
+        m_MethodName: EnableById
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Island 2
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!4 &1717577158 stripped
@@ -56548,6 +56782,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 400000, guid: a37a82400f24f5545893616ed7058e65, type: 3}
   m_PrefabInstance: {fileID: 20090176}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1791064582
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1791064583}
+  m_Layer: 0
+  m_Name: PlayerPosition
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1791064583
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1791064582}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.86602455, z: -0, w: 0.50000155}
+  m_LocalPosition: {x: -49.79, y: 20.43, z: 27.99}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1023193079}
+  m_LocalEulerAnglesHint: {x: 0, y: -240, z: 0}
 --- !u!1001 &1791155646
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -57425,15 +57690,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6981162543374608517, guid: 5a117f51f1bbdf345bcfc0058e190bd0, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.015972393
+      value: 0.015972363
       objectReference: {fileID: 0}
     - target: {fileID: 6981162543374608517, guid: 5a117f51f1bbdf345bcfc0058e190bd0, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.090617806
+      value: -0.09061778
       objectReference: {fileID: 0}
     - target: {fileID: 6981162543374608517, guid: 5a117f51f1bbdf345bcfc0058e190bd0, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.0014535506
+      value: 0.0014535477
       objectReference: {fileID: 0}
     - target: {fileID: 7266475739418501036, guid: 5a117f51f1bbdf345bcfc0058e190bd0, type: 3}
       propertyPath: Ocean
@@ -58566,7 +58831,7 @@ Camera:
     height: 1
   near clip plane: 0.01
   far clip plane: 1000
-  field of view: 70
+  field of view: 70.02886
   orthographic: 0
   orthographic size: 5
   m_Depth: -1
@@ -58592,7 +58857,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1888898773}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.0027298853, y: 0.98528117, z: -0.01580436, w: -0.17018752}
+  m_LocalRotation: {x: -0.0027298834, y: 0.98528117, z: -0.015804349, w: -0.17018752}
   m_LocalPosition: {x: 82.54558, y: 23.717093, z: -66.94888}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
