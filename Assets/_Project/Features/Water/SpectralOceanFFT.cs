@@ -396,6 +396,7 @@ public sealed class SpectralOceanFFT : MonoBehaviour
 
     private MeshRenderer meshRenderer;
     private MeshFilter meshFilter;
+    private WaterMeshFrustumChunks meshFrustumChunks;
     private Mesh boundsSourceMesh;
     private MaterialPropertyBlock propertyBlock;
     private Bounds originalRendererLocalBounds;
@@ -572,6 +573,7 @@ public sealed class SpectralOceanFFT : MonoBehaviour
     private void OnEnable()
     {
         meshRenderer = GetComponent<MeshRenderer>();
+        meshFrustumChunks = GetComponent<WaterMeshFrustumChunks>();
         if (meshRenderer != null)
         {
             // The water surface is a single forward pass and does not need
@@ -813,8 +815,14 @@ public sealed class SpectralOceanFFT : MonoBehaviour
             return false;
 
         Camera cam = simulationCamera != null ? simulationCamera : Camera.main;
-        return cam == null || GeometryUtility.TestPlanesAABB(
-            GeometryUtility.CalculateFrustumPlanes(cam), meshRenderer.bounds);
+        if (cam == null)
+            return true;
+
+        Plane[] frustumPlanes = GeometryUtility.CalculateFrustumPlanes(cam);
+        if (meshFrustumChunks != null && meshFrustumChunks.HasChunks)
+            return meshFrustumChunks.IsVisibleFrom(frustumPlanes);
+
+        return GeometryUtility.TestPlanesAABB(frustumPlanes, meshRenderer.bounds);
     }
 
     private void LateUpdate()
@@ -1460,6 +1468,8 @@ public sealed class SpectralOceanFFT : MonoBehaviour
         propertyBlock.SetFloat(HalfTexelId, 0.5f / resolution);
         propertyBlock.SetFloat(OceanEnabledId, 1f);
         meshRenderer.SetPropertyBlock(propertyBlock);
+        if (meshFrustumChunks != null)
+            meshFrustumChunks.SetPropertyBlock(propertyBlock);
         ApplyShoreParameters();
     }
 
@@ -1519,6 +1529,8 @@ public sealed class SpectralOceanFFT : MonoBehaviour
         propertyBlock.SetFloat(ShoreDebugViewId, (float)shoreDebugView);
 
         meshRenderer.SetPropertyBlock(propertyBlock);
+        if (meshFrustumChunks != null)
+            meshFrustumChunks.SetPropertyBlock(propertyBlock);
     }
 
     private static Vector2 NormalizeWindDirection(Vector2 direction)
@@ -1746,6 +1758,8 @@ public sealed class SpectralOceanFFT : MonoBehaviour
             }
             propertyBlock.SetFloat(OceanEnabledId, 0f);
             meshRenderer.SetPropertyBlock(propertyBlock);
+            if (meshFrustumChunks != null)
+                meshFrustumChunks.SetPropertyBlock(propertyBlock);
         }
     }
 

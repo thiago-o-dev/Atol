@@ -331,7 +331,7 @@ Shader "Custom/Wave"
             float4 _WaterKelvinDataA[MAX_WATER_KELVIN_WAKES]; // xy = stern XZ, z = start time, w = length
             float4 _WaterKelvinDataB[MAX_WATER_KELVIN_WAKES]; // x = strength, y = lifetime, z = arm width, w = transverse wavelength
             float4 _WaterKelvinDataC[MAX_WATER_KELVIN_WAKES]; // xy = travel direction, z = tan(half angle)
-            float4 _WaterKelvinDataD[MAX_WATER_KELVIN_WAKES]; // x = forward speed (m/s)
+            float4 _WaterKelvinDataD[MAX_WATER_KELVIN_WAKES]; // x = speed, y = forced fade start, z = forced fade duration
             float4 _WaterKelvinParams; // x = count, y = current time
 
             void EvaluateRipples(float2 p, out float2 slope, out float tint, out float foamBits)
@@ -447,8 +447,11 @@ Shader "Custom/Wave"
                     if (back < -0.35)
                         continue;
 
-                    float growthSpeed = max(2.0, forwardSpeed * 1.15 + 0.7);
-                    float activeLength = min(a.w, age * growthSpeed);
+                    // Let the trailing packet develop at a restrained rate. Faster
+                    // actors still leave a longer wake, but the packet does not reach
+                    // its full authored length almost immediately.
+                    float growthSpeed = max(1.0, forwardSpeed * 0.48 + 0.22);
+                    float activeLength = min(a.w * 0.82, age * growthSpeed);
                     if (activeLength < 0.08)
                         continue;
 
@@ -471,9 +474,24 @@ Shader "Custom/Wave"
                     float life01 = saturate(age / life);
                     float originFade = smoothstep(0.0, 0.10, along);
                     float frontFade = 1.0 - smoothstep(activeLength, activeLength + frontWidth * 2.5, back);
-                    float temporalFade = exp(-0.42 * life01)
-                                       * (1.0 - smoothstep(0.84, 1.0, life01));
-                    float fade = originFade * frontFade * temporalFade * b.x;
+                    // Fade the entire packet continuously over its life and also
+                    // attenuate the trailing arm with distance from the moving apex.
+                    // This prevents a long, uniformly bright V that simply ends far away.
+                    float temporalFade = exp(-0.28 * life01)
+                                       * (1.0 - smoothstep(0.32, 1.0, life01));
+                    float trailFade = 1.0 - smoothstep(
+                        max(a.w * 0.08, 0.75), max(a.w * 0.78, 1.5), back);
+
+                    // D.y/D.z are set when the CPU retires a wake. Keep its slot and
+                    // original geometry alive for the complete smooth fade duration.
+                    float forcedFade = 1.0;
+                    if (d.z > 0.0001)
+                    {
+                        float release01 = saturate((now - d.y) / max(d.z, 0.05));
+                        forcedFade = 1.0 - smoothstep(0.0, 1.0, release01);
+                    }
+
+                    float fade = originFade * frontFade * temporalFade * trailFade * forcedFade * b.x;
                     if (fade < 0.0005)
                         continue;
 
