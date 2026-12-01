@@ -111,7 +111,8 @@ namespace Assets._Project.Features.WaterEffects
         public static void EmitKelvinWake(Vector3 trailingOrigin, Vector3 travelDirection,
             float radius, float strength, float wakeLength, float halfAngleDegrees = 19.47f, float forwardSpeed = 0f)
         {
-            if (!Application.isPlaying || strength <= 0.001f)
+            if (!Application.isPlaying || strength <= 0.001f || wakeLength <= 0.5f ||
+                !WaterFoamField.IsWithinKelvinWakeCameraRange(trailingOrigin))
                 return;
 
             Vector3 direction = Vector3.ProjectOnPlane(travelDirection, Vector3.up).normalized;
@@ -127,7 +128,7 @@ namespace Assets._Project.Features.WaterEffects
             WaterFoamField.EmitKelvinWakeRipple(
                 trailingOrigin, direction, wakeLength, Mathf.Clamp01(strength),
                 Mathf.Max(0.16f, radius * 0.48f), Mathf.Clamp(radius * 4.5f, 1.2f, 4.5f),
-                4.0f, halfAngleDegrees, forwardSpeed);
+                3.0f, halfAngleDegrees, forwardSpeed);
         }
 
         private static WaterWakeField GetOrCreateField()
