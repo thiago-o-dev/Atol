@@ -8616,6 +8616,7 @@ MonoBehaviour:
   BoatRamFlood: 20
   SharkPrefab: {fileID: 707141925093338, guid: 78da7fb8349078c44a5ae9cb60ccfa5a, type: 3}
   SpawnSharkAfterSuccessfulRam: 1
+  SharkSpawnChance: 0.5
   SharkSpawnLocalOffset: {x: 0, y: 15, z: -14}
   GroundContactReference: {fileID: 152599056}
   GroundContactClearance: 0.05
@@ -68467,6 +68468,10 @@ PrefabInstance:
       propertyPath: shoreDepthModifierTexture
       value: 
       objectReference: {fileID: 2800000, guid: 8be0075379961c14cbe959bb726bce4f, type: 3}
+    - target: {fileID: 3798075987593443356, guid: a14917a3870bf1744974c0e25292ded3, type: 3}
+      propertyPath: pauseSimulationWhenNotVisible
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5444443122260910459, guid: a14917a3870bf1744974c0e25292ded3, type: 3}
       propertyPath: ReferenceTransform
       value: 
