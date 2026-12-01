@@ -526,7 +526,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 14743551
   m_fontColor: {r: 1, g: 0.97, b: 0.88, a: 0}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -539,7 +539,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -973,6 +973,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 650025675639761777}
+  - {fileID: 7269550829384751002}
   - {fileID: 782673942606964550}
   - {fileID: 8428545401613234990}
   - {fileID: 8331907546354756637}
@@ -1004,7 +1005,7 @@ Canvas:
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 50
@@ -1063,6 +1064,13 @@ MonoBehaviour:
   Emblem: {fileID: 7087826685888757515}
   DamagePunch: 0.35
   DamageFlash: {fileID: 870400945226395236}
+  ExhaustionFlash: {fileID: 7269550829384751005}
+  ExhaustionFlashAlpha: 0.85
+  ExhaustionFlashFadeSpeed: 3
+  ExhaustionGaspClip: {fileID: 8300000, guid: 60d83abca3a7c724eac634b44e19c285, type: 3}
+  ExhaustionGaspVolume: 0.5
+  ExhaustionGaspCooldown: 1.1
+  AttackStaminaCost: 20
   DamageShake: 0.25
   DamageZoom: 5
   LowHealthLoop: {fileID: 191012706132809567}
@@ -1076,6 +1084,7 @@ MonoBehaviour:
   Crosshair: {fileID: 2529962266976329161}
   CrosshairColor: {r: 1, g: 0.97, b: 0.88, a: 0.8}
   CrosshairTargetColor: {r: 0.95, g: 0.66, b: 0.22, a: 1}
+  CrosshairInsufficientStaminaColor: {r: 0.48, g: 0.25, b: 0.055, a: 1}
 --- !u!1 &4111190065292548588
 GameObject:
   m_ObjectHideFlags: 0
@@ -1792,6 +1801,94 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -4, y: -4}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &7269550829384751001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7269550829384751002}
+  - component: {fileID: 7269550829384751003}
+  - component: {fileID: 7269550829384751004}
+  - component: {fileID: 7269550829384751005}
+  m_Layer: 5
+  m_Name: ExhaustionFlash
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &7269550829384751002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7269550829384751001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4209072225396593983}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &7269550829384751003
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7269550829384751001}
+  m_CullTransparentMesh: 1
+--- !u!114 &7269550829384751004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7269550829384751001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.4117647, g: 0.6431373, b: 1, a: 0.65882355}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 7b4338bc82297654495fbd2e5d832e10, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!225 &7269550829384751005
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7269550829384751001}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 1
 --- !u!1 &7395159168296323825
 GameObject:
   m_ObjectHideFlags: 0
