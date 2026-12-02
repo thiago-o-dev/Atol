@@ -10,7 +10,7 @@ namespace Assets._Project.Features.Pause
     [DisallowMultipleComponent]
     public sealed class PauseMenu : MonoBehaviour
     {
-        public static bool IsPaused { get; private set; }
+        public static bool IsPaused { get; set; }
 
         public GameObject Panel;
         [Tooltip("Botão que começa selecionado, pra dar pra navegar no teclado/controle.")]
@@ -59,6 +59,44 @@ namespace Assets._Project.Features.Pause
         {
             SetPaused(false);
             MainMenu.QuitGame();
+        }
+
+        public void SetPausedNoPanel(bool paused)
+        {
+            if (IsPaused == paused)
+                return;
+
+            IsPaused = paused;
+            //Time.timeScale = paused ? 0f : 1f;
+            //AudioListener.pause = paused;
+
+            // Sem isso o pulo e a câmera continuam respondendo com o jogo parado.
+            InputActionMap playerActions = InputSystem.actions != null ? InputSystem.actions.FindActionMap("Player") : null;
+
+            if (playerActions != null)
+            {
+                if (paused)
+                    playerActions.Disable();
+                else
+                    playerActions.Enable();
+            }
+
+            // Uma cutscene pode ter pausado o seletor antes, então volta pro estado em que estava.
+            ObjectSelector selector = ObjectSelector.Instance;
+
+            if (selector != null)
+            {
+                if (paused)
+                    _selectorWasPaused = selector.IsPaused;
+
+                selector.IsPaused = paused || _selectorWasPaused;
+            }
+
+            if (Panel)
+                Panel.SetActive(false);
+
+            if (paused && EventSystem.current)
+                EventSystem.current.SetSelectedGameObject(FirstSelected);
         }
 
         public void SetPaused(bool paused)

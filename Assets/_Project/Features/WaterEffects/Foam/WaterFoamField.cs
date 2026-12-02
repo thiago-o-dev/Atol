@@ -22,6 +22,7 @@ namespace Assets._Project.Features.WaterEffects
         private const int MaxStamps = 48;
         private const int MaxRipples = 32;
         private const int MaxKelvinWakes = 16;
+        private const float DefaultKelvinWakeCameraDistance = 65f;
         private const string UpdateShaderResource = "WaterFoamFieldUpdate";
 
         private static readonly int FieldId = Shader.PropertyToID("_WaterFoamField");
@@ -59,6 +60,14 @@ namespace Assets._Project.Features.WaterEffects
         [SerializeField, Min(0.5f)] private float lifetime = 6f;
         [Tooltip("Global multiplier on how visible contact foam is in the water shader. 0 disables it.")]
         [SerializeField, Range(0f, 2f)] private float intensity = 1f;
+
+        [Header("Kelvin Wake Visibility")]
+        [Tooltip("Camera used for Kelvin wake distance culling. Empty uses the MainCamera, then the first active game camera.")]
+        [SerializeField] private Camera kelvinWakeCamera;
+        [Tooltip("Kelvin wake sources farther than this horizontal world distance are not emitted. Existing wakes fade out when they cross the limit.")]
+        [SerializeField, Min(5f)] private float maxKelvinWakeCameraDistance = DefaultKelvinWakeCameraDistance;
+        [Tooltip("How long a wake takes to disappear after it leaves the camera distance range.")]
+        [SerializeField, Range(0.05f, 2f)] private float kelvinWakeRemovalFadeDuration = 0.65f;
 
         [Header("Resources")]
         [Tooltip("Leave empty: loaded from Resources/WaterFoamFieldUpdate.")]
@@ -158,7 +167,7 @@ namespace Assets._Project.Features.WaterEffects
         /// </summary>
         public static void EmitKelvinWakeRipple(Vector3 stern, Vector3 travelDirection,
             float wakeLength, float strength, float armWidth, float wavelength,
-            float lifetime = 4f, float halfAngleDegrees = 19.47f, float forwardSpeed = 0f)
+            float lifetime = 3f, float halfAngleDegrees = 19.47f, float forwardSpeed = 0f)
         {
             if (!Application.isPlaying || strength <= 0.001f || wakeLength <= 0.5f)
                 return;
@@ -168,8 +177,45 @@ namespace Assets._Project.Features.WaterEffects
                 return;
 
             WaterFoamField field = Instance != null ? Instance : CreateInstance();
+            if (field == null || !field.IsKelvinWakeWithinCameraRange(stern))
+                return;
+
             field.QueueKelvinWake(stern, direction.normalized, wakeLength, strength,
                 armWidth, wavelength, lifetime, halfAngleDegrees, forwardSpeed);
+        }
+
+
+        /// <summary>
+        /// Returns whether a movement wake source is close enough to the active camera
+        /// to be worth submitting. This is also used by WaterWakeField before it queues
+        /// its small supplemental height-field impulse.
+        /// </summary>
+        public static bool IsWithinKelvinWakeCameraRange(Vector3 worldPosition)
+        {
+            if (Instance != null)
+                return Instance.IsKelvinWakeWithinCameraRange(worldPosition);
+
+            Camera camera = Camera.main;
+            if (camera == null)
+            {
+                Camera[] cameras = Camera.allCameras;
+                for (int i = 0; i < cameras.Length; i++)
+                {
+                    Camera candidate = cameras[i];
+                    if (candidate != null && candidate.isActiveAndEnabled &&
+                        candidate.cameraType == CameraType.Game &&
+                        (camera == null || candidate.depth < camera.depth))
+                        camera = candidate;
+                }
+            }
+
+            if (camera == null)
+                return true;
+
+            Vector2 delta = new Vector2(
+                worldPosition.x - camera.transform.position.x,
+                worldPosition.z - camera.transform.position.z);
+            return delta.sqrMagnitude <= DefaultKelvinWakeCameraDistance * DefaultKelvinWakeCameraDistance;
         }
 
         private static WaterFoamField CreateInstance()
@@ -207,6 +253,8 @@ namespace Assets._Project.Features.WaterEffects
         private void OnValidate()
         {
             resolution = Mathf.Clamp(Mathf.ClosestPowerOfTwo(resolution), 128, 4096);
+            maxKelvinWakeCameraDistance = Mathf.Max(5f, maxKelvinWakeCameraDistance);
+            kelvinWakeRemovalFadeDuration = Mathf.Max(0.05f, kelvinWakeRemovalFadeDuration);
         }
 
         private readonly Vector4[] rippleA = new Vector4[MaxRipples];
@@ -218,6 +266,11 @@ namespace Assets._Project.Features.WaterEffects
         private readonly Vector4[] kelvinC = new Vector4[MaxKelvinWakes];
         private readonly Vector4[] kelvinD = new Vector4[MaxKelvinWakes];
         private int kelvinCount;
+        private Camera cachedKelvinWakeCamera;
+        private bool rippleArrayDirty = true;
+        private bool kelvinArrayDirty = true;
+        private bool rippleArraysUploaded;
+        private bool kelvinArraysUploaded;
 
         private void QueueRipple(Vector3 center, float startRadius, float maxRadius,
             float strength, float foamAmount, float rippleLifetime, Vector2 facing, float arc,
@@ -247,35 +300,189 @@ namespace Assets._Project.Features.WaterEffects
                 f.y,
                 facing.sqrMagnitude > 1e-6f ? Mathf.Clamp01(arc) : 0f,
                 Mathf.Clamp(widthScale, 0.35f, 6f));
+            rippleArrayDirty = true;
+        }
+
+        private struct KelvinWakeRequest
+        {
+            public Vector3 stern;
+            public Vector2 direction;
+            public float wakeLength;
+            public float strength;
+            public float armWidth;
+            public float wavelength;
+            public float lifetime;
+            public float halfAngleDegrees;
+            public float forwardSpeed;
         }
 
         private void QueueKelvinWake(Vector3 stern, Vector2 direction, float wakeLength,
             float strength, float armWidth, float wavelength, float wakeLifetime,
             float halfAngleDegrees, float forwardSpeed)
         {
-            int slot;
-            if (kelvinCount < MaxKelvinWakes)
+            // The shader evaluates a fixed 16-wake loop for every water fragment.
+            // When all slots are occupied, drop this new event rather than stealing
+            // a live slot or queueing an old stern position for delayed playback.
+            // Existing wakes keep their smooth natural fade; distance-culling uses
+            // the same explicit fade path below.
+            if (kelvinCount >= MaxKelvinWakes)
+                return;
+
+            KelvinWakeRequest request = new KelvinWakeRequest
             {
-                slot = kelvinCount++;
-            }
-            else
+                stern = stern,
+                direction = direction,
+                wakeLength = wakeLength,
+                strength = strength,
+                armWidth = armWidth,
+                wavelength = wavelength,
+                lifetime = wakeLifetime,
+                halfAngleDegrees = halfAngleDegrees,
+                forwardSpeed = forwardSpeed
+            };
+
+            ActivateKelvinWake(request);
+        }
+
+        private void ActivateKelvinWake(KelvinWakeRequest request)
+        {
+            if (kelvinCount >= MaxKelvinWakes)
+                return;
+
+            int slot = kelvinCount++;
+            kelvinA[slot] = new Vector4(
+                request.stern.x,
+                request.stern.z,
+                Time.time,
+                Mathf.Max(1f, request.wakeLength));
+            kelvinB[slot] = new Vector4(
+                Mathf.Clamp01(request.strength),
+                Mathf.Max(0.5f, request.lifetime),
+                Mathf.Clamp(request.armWidth, 0.12f, 2f),
+                Mathf.Clamp(request.wavelength, 0.5f, 12f));
+
+            float angle = Mathf.Clamp(request.halfAngleDegrees, 5f, 35f) * Mathf.Deg2Rad;
+            kelvinC[slot] = new Vector4(
+                request.direction.x,
+                request.direction.y,
+                Mathf.Tan(angle),
+                0f);
+
+            // D.x = forward speed, D.y = forced-fade start time, D.z = forced-fade duration.
+            kelvinD[slot] = new Vector4(
+                Mathf.Clamp(request.forwardSpeed, 0f, 30f), 0f, 0f, 0f);
+            kelvinArrayDirty = true;
+        }
+
+        private Camera ResolveKelvinWakeCamera()
+        {
+            if (kelvinWakeCamera != null && kelvinWakeCamera.isActiveAndEnabled)
+                return kelvinWakeCamera;
+
+            Camera main = Camera.main;
+            if (main != null)
             {
-                slot = 0;
-                for (int i = 1; i < kelvinCount; i++)
-                    if (kelvinA[i].z < kelvinA[slot].z)
-                        slot = i;
+                cachedKelvinWakeCamera = main;
+                return main;
             }
 
-            kelvinA[slot] = new Vector4(stern.x, stern.z, Time.time, Mathf.Max(1f, wakeLength));
-            kelvinB[slot] = new Vector4(
-                Mathf.Clamp01(strength),
-                Mathf.Max(0.5f, wakeLifetime),
-                Mathf.Clamp(armWidth, 0.12f, 2f),
-                Mathf.Clamp(wavelength, 0.5f, 12f));
-            float angle = Mathf.Clamp(halfAngleDegrees, 5f, 35f) * Mathf.Deg2Rad;
-            kelvinC[slot] = new Vector4(direction.x, direction.y, Mathf.Tan(angle), 0f);
-            // The apex keeps travelling with the emitter while the trailing V grows behind it.
-            kelvinD[slot] = new Vector4(Mathf.Clamp(forwardSpeed, 0f, 30f), 0f, 0f, 0f);
+            if (cachedKelvinWakeCamera != null && cachedKelvinWakeCamera.isActiveAndEnabled)
+                return cachedKelvinWakeCamera;
+
+            // Some projects use a custom tag or no MainCamera tag at all. Fall back
+            // to the first-rendered active game camera instead of disabling
+            // distance culling silently.
+            Camera best = null;
+            Camera[] cameras = Camera.allCameras;
+            for (int i = 0; i < cameras.Length; i++)
+            {
+                Camera candidate = cameras[i];
+                if (candidate == null || !candidate.isActiveAndEnabled ||
+                    candidate.cameraType != CameraType.Game)
+                    continue;
+
+                if (best == null || candidate.depth < best.depth)
+                    best = candidate;
+            }
+
+            cachedKelvinWakeCamera = best;
+            return best;
+        }
+
+        private bool IsKelvinWakeWithinCameraRange(Vector3 position)
+        {
+            Camera camera = ResolveKelvinWakeCamera();
+            if (camera == null)
+                return true;
+
+            Vector2 delta = new Vector2(
+                position.x - camera.transform.position.x,
+                position.z - camera.transform.position.z);
+            float maxDistance = Mathf.Max(5f, maxKelvinWakeCameraDistance);
+            return delta.sqrMagnitude <= maxDistance * maxDistance;
+        }
+
+        private void RemoveKelvinWakeAt(int index)
+        {
+            int last = --kelvinCount;
+            if (index != last)
+            {
+                kelvinA[index] = kelvinA[last];
+                kelvinB[index] = kelvinB[last];
+                kelvinC[index] = kelvinC[last];
+                kelvinD[index] = kelvinD[last];
+            }
+
+            kelvinA[last] = Vector4.zero;
+            kelvinB[last] = Vector4.zero;
+            kelvinC[last] = Vector4.zero;
+            kelvinD[last] = Vector4.zero;
+            kelvinArrayDirty = true;
+        }
+
+        private void UpdateKelvinWakes(float now)
+        {
+            Camera camera = ResolveKelvinWakeCamera();
+            Vector2 cameraPosition = camera != null
+                ? new Vector2(camera.transform.position.x, camera.transform.position.z)
+                : Vector2.zero;
+            float maxDistance = Mathf.Max(5f, maxKelvinWakeCameraDistance);
+            float maxDistanceSqr = maxDistance * maxDistance;
+
+            for (int i = kelvinCount - 1; i >= 0; i--)
+            {
+                float age = Mathf.Max(0f, now - kelvinA[i].z);
+                float life = Mathf.Max(0.1f, kelvinB[i].y);
+                bool forcedFadeFinished = kelvinD[i].z > 0.0001f &&
+                    now >= kelvinD[i].y + kelvinD[i].z;
+
+                // Natural expiry occurs only after the shader's temporal envelope has
+                // smoothly reached zero. Forced removals likewise keep the slot until
+                // their independent fade has completed.
+                if (age >= life || forcedFadeFinished)
+                {
+                    RemoveKelvinWakeAt(i);
+                    continue;
+                }
+
+                if (camera != null && kelvinD[i].z <= 0.0001f)
+                {
+                    Vector2 direction = new Vector2(kelvinC[i].x, kelvinC[i].y);
+                    if (direction.sqrMagnitude > 0.0001f)
+                        direction.Normalize();
+
+                    // Compare the camera to the advected wake apex, not the original
+                    // stern point. A boat/player can move with its own live wake.
+                    Vector2 movingApex = new Vector2(kelvinA[i].x, kelvinA[i].y) +
+                        direction * (Mathf.Clamp(kelvinD[i].x, 0f, 30f) * age);
+                    if ((movingApex - cameraPosition).sqrMagnitude > maxDistanceSqr)
+                    {
+                        kelvinD[i].y = now;
+                        kelvinD[i].z = Mathf.Max(0.05f, kelvinWakeRemovalFadeDuration);
+                        kelvinArrayDirty = true;
+                    }
+                }
+            }
         }
 
         private void UpdateRipples()
@@ -289,34 +496,42 @@ namespace Assets._Project.Features.WaterEffects
                 rippleA[i] = rippleA[rippleCount];
                 rippleB[i] = rippleB[rippleCount];
                 rippleC[i] = rippleC[rippleCount];
+                rippleArrayDirty = true;
             }
 
-            Shader.SetGlobalVector(RippleParamsId, new Vector4(intensity > 0f ? rippleCount : 0, now, 0f, 0f));
-            if (rippleCount > 0)
+            Shader.SetGlobalVector(RippleParamsId,
+                new Vector4(intensity > 0f ? rippleCount : 0, now, 0f, 0f));
+            if (rippleCount > 0 && intensity > 0f && (rippleArrayDirty || !rippleArraysUploaded))
             {
                 Shader.SetGlobalVectorArray(RippleAId, rippleA);
                 Shader.SetGlobalVectorArray(RippleBId, rippleB);
                 Shader.SetGlobalVectorArray(RippleCId, rippleC);
+                rippleArrayDirty = false;
+                rippleArraysUploaded = true;
+            }
+            else if (rippleCount == 0)
+            {
+                rippleArrayDirty = false;
+                rippleArraysUploaded = false;
             }
 
-            for (int i = kelvinCount - 1; i >= 0; i--)
-            {
-                if (now - kelvinA[i].z <= kelvinB[i].y)
-                    continue;
-                kelvinCount--;
-                kelvinA[i] = kelvinA[kelvinCount];
-                kelvinB[i] = kelvinB[kelvinCount];
-                kelvinC[i] = kelvinC[kelvinCount];
-                kelvinD[i] = kelvinD[kelvinCount];
-            }
+            UpdateKelvinWakes(now);
+
             Shader.SetGlobalVector(KelvinParamsId,
                 new Vector4(intensity > 0f ? kelvinCount : 0, now, 0f, 0f));
-            if (kelvinCount > 0)
+            if (kelvinCount > 0 && intensity > 0f && (kelvinArrayDirty || !kelvinArraysUploaded))
             {
                 Shader.SetGlobalVectorArray(KelvinAId, kelvinA);
                 Shader.SetGlobalVectorArray(KelvinBId, kelvinB);
                 Shader.SetGlobalVectorArray(KelvinCId, kelvinC);
                 Shader.SetGlobalVectorArray(KelvinDId, kelvinD);
+                kelvinArrayDirty = false;
+                kelvinArraysUploaded = true;
+            }
+            else if (kelvinCount == 0)
+            {
+                kelvinArrayDirty = false;
+                kelvinArraysUploaded = false;
             }
         }
 
@@ -336,7 +551,24 @@ namespace Assets._Project.Features.WaterEffects
         {
             UpdateRipples();
 
-            if (intensity <= 0f || !EnsureResources())
+            if (intensity <= 0f)
+            {
+                stampCount = 0;
+                Shader.SetGlobalTexture(FieldId, Texture2D.blackTexture);
+                Shader.SetGlobalVector(FieldParamsId, Vector4.zero);
+                return;
+            }
+
+            // Kelvin and analytic ring ripples do not sample the contact-foam RT.
+            // Avoid allocating two 1024x1024 targets in scenes that only use wakes.
+            if (stampCount == 0 && fieldA == null && fieldB == null)
+            {
+                Shader.SetGlobalTexture(FieldId, Texture2D.blackTexture);
+                Shader.SetGlobalVector(FieldParamsId, Vector4.zero);
+                return;
+            }
+
+            if (!EnsureResources())
             {
                 stampCount = 0;
                 Shader.SetGlobalVector(FieldParamsId, Vector4.zero);
@@ -495,6 +727,10 @@ namespace Assets._Project.Features.WaterEffects
             stampCount = 0;
             rippleCount = 0;
             kelvinCount = 0;
+            rippleArrayDirty = true;
+            kelvinArrayDirty = true;
+            rippleArraysUploaded = false;
+            kelvinArraysUploaded = false;
         }
     }
 }

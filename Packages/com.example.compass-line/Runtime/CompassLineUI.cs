@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -883,6 +884,19 @@ namespace CompassLine
             // The maximum is clamped to exactly 1; beyond the end range the marker
             // remains at the configured minimum rather than shrinking indefinitely.
             return Mathf.Clamp(Mathf.Lerp(1f, minimumScale, t), minimumScale, 1f);
+        }
+
+        public void ChangeActiveById(string id, bool state)
+        {
+            locations.First(l => l.id == id).isActive = state;
+        }
+        public void EnableById(string id)
+        {
+            ChangeActiveById(id, true);
+        }
+        public void DisableById(string id)
+        {
+            ChangeActiveById(id, false);
         }
 
         private void UpdateMarkerTransition(MarkerView view, MarkerVisibilityState desiredState, float deltaTime)
