@@ -11,7 +11,7 @@ All visual effects that belong to the water, in one place.
 
 ## How contact foam works
 1. An actor says *what touched the water*: `WaterContactFoam.EmitTrail(from, to, intensity, dt)` or `EmitBurst(point, intensity)`.
-2. `WaterFoamField` (one per scene, auto-created) keeps a scrolling top-down RenderTexture around the camera, fades it over `Lifetime`, and stamps the requests into it (capsule stamps, screen-blended, max 48 per frame).
+2. `WaterFoamField` (one per scene, included on the Water prefab and auto-created as a fallback) keeps a scrolling top-down RenderTexture around the camera, fades it over `Lifetime`, and stamps the requests into it (capsule stamps, screen-blended, max 48 per frame).
 3. `Features/Water/Wave.shader` samples it per pixel at the displaced surface XZ (`_WaterFoamField`, `_WaterFoamFieldParams`) and adds lacy noise, so the foam lives on the water surface itself.
 
 ## Who uses it
@@ -55,3 +55,23 @@ CharacterController footprint produce a broader trail similar to the boat hull o
 `SwimmingMovement.UseExternalPlayerFoam` is set by `PlayerController` to prevent a
 second, competing swim trail. Waterline contact fades the trail out when the actor is
 above the surface or deeply submerged.
+
+
+## Runtime performance and wake lifetime
+
+- `WaterFoamField` allocates its contact-foam render textures only after the first
+  actual contact-foam stamp. Scenes using only analytic ripples/Kelvin wakes no
+  longer allocate the 1024x1024 ping-pong foam textures.
+- Ripple and Kelvin vector arrays are uploaded to shader globals only when an
+  event is added or an event expires; the current-time/count parameters still
+  update each frame.
+- The analytic Kelvin wake shader pool holds 16 packets. A full pool never
+  overwrites or queues live wake data; new packets are skipped until a slot has
+  naturally faded out. This avoids abrupt replacement and delayed playback of old
+  stern positions as a stale, stretched-out trail.
+- Kelvin wakes are not emitted for sources farther than `Max Kelvin Wake Camera
+  Distance` from the configured camera (defaults to the active game camera, 65 m
+  horizontal distance). Existing wakes whose moving apex leaves that range fade
+  out before removal.
+- Each Kelvin V grows more slowly, fades over its lifetime, and has an explicit
+  smooth spatial fade toward the end of its trailing length.

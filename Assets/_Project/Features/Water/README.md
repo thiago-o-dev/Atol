@@ -50,6 +50,21 @@ passes per frame: spectrum evolution, X inverse FFT, Z inverse FFT, and map
 construction. Each 1D FFT uses group-shared ping-pong memory, so it does not
 launch a separate global compute dispatch for each butterfly stage.
 
+
+The Water prefab uses `WaterMeshFrustumChunks`. At runtime it partitions the
+source 101x101 water grid into 6x6 child renderers. Before the main camera renders,
+the component calculates the active game camera's frustum from its current
+view/projection matrices (rotation, FOV or orthographic size, aspect and clip planes)
+and forces chunks outside that view off. Each game camera is culled against its own
+frustum; editor/reflection cameras retain native renderer-bounds culling. The original root renderer remains enabled as the simulation/bounds
+owner, but its draw is suppressed. If the project has multiple game cameras, assign the intended gameplay camera to
+`Culling Camera`; when empty, the component falls back to `Camera.main` and then
+an active game camera. `Horizontal Bounds Padding Meters`
+and `Vertical Bounds Padding Meters` must cover the maximum GPU wave displacement;
+increase them for extreme sea states. Reduce `Chunks Per Axis` if draw-call overhead
+is higher than the saved vertex work, or increase it if the water mesh is larger or
+denser than the current grid.
+
 Quality/performance guidance:
 - 128: lower-cost, suitable for distant or less turbulent water.
 - 256: recommended starting point.
